@@ -66,7 +66,7 @@ git clone https://github.com/Borges77k/projeto-engenharia-software.git
 2. Entre na pasta do projeto:
 
 ```bash
-cd projeto-engenharia-software
+cd projeto-engenharia-software/conecta60
 ```
 
 3. Instale as dependências:
