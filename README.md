@@ -54,6 +54,7 @@ projeto-engenharia-software/
 ├── docs/
 ├── img.png
 └── README.md
+```
 ## ▶️ Como executar o projeto
 
 1. Clone o repositório:
