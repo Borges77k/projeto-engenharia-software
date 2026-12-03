@@ -32,19 +32,25 @@ Desenvolver uma solução digital que auxilie pessoas idosas a utilizarem recurs
 | Git e GitHub | Versionamento e gerenciamento do projeto |
 
 ## 🗂️ Estrutura do projeto
-
-```text
-conecta60/
-├── public/
-├── src/
-│   ├── App.jsx
-│   ├── main.jsx
-│   └── index.css
-├── index.html
-├── package.json
-└── vite.config.js
-```
-
+projeto-engenharia-software/
+├── conecta60/
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   ├── auth.jsx
+│   │   ├── AuthContext.jsx
+│   │   ├── index.css
+│   │   ├── main.jsx
+│   │   └── supabase.js
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   └── vite.config.js
+├── docs/
+├── img.png
+└── README.md
 ## ▶️ Como executar o projeto
 
 1. Clone o repositório:
