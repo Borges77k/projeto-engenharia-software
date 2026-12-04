@@ -1,0 +1,39 @@
+
+flowchart TD
+    U["Pessoa usuária (60+)"]
+
+    subgraph CONECTA["Sistema Conecta60+"]
+        A["Cadastrar-se e fazer login"]
+
+        subgraph COMP["Compromissos"]
+            B["Cadastrar compromisso"]
+            C["Consultar compromissos"]
+            D["Excluir compromisso"]
+        end
+
+        subgraph LEM["Lembretes"]
+            E["Cadastrar lembrete"]
+            F["Consultar lembretes"]
+            G["Excluir lembrete"]
+        end
+
+        subgraph CONT["Contatos"]
+            H["Cadastrar contato"]
+            I["Consultar contatos"]
+            J["Excluir contato"]
+            K["Iniciar ligação"]
+        end
+    end
+
+    U --> A
+    U --> B
+    U --> C
+    U --> D
+    U --> E
+    U --> F
+    U --> G
+    U --> H
+    U --> I
+    U --> J
+    U --> K
+

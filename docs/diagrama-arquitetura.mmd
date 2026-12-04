@@ -1,0 +1,24 @@
+
+flowchart TD
+    U["Pessoa usuária (60+)"]
+    B["Navegador"]
+
+    subgraph APP["Aplicação Conecta60+"]
+        R["React"]
+        C["Componentes e funcionalidades"]
+        S["Estado e funções do App.jsx"]
+        CSS["CSS: aparência e acessibilidade"]
+    end
+
+    subgraph SB["Supabase"]
+        AUTH["Supabase Auth"]
+        DB[("Banco de dados PostgreSQL")]
+    end
+
+    U --> B
+    B --> R
+    R --> C
+    C --> S
+    R --> CSS
+    S <--> AUTH
+    S <--> DB

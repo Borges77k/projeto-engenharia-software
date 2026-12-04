@@ -1,60 +1,62 @@
-# Conecta60+ 💙
 
-### Tecnologia e inclusão digital para pessoas com 60 anos ou mais
+# Conecta60+ — Projeto de Engenharia de Software
 
-## 📌 Sobre o projeto
+**Tecnologia mais simples, vida mais conectada.**
 
-O **Conecta60+** é uma plataforma desenvolvida com o objetivo de promover a inclusão digital e ampliar a autonomia de pessoas com 60 anos ou mais.
+## Sobre o projeto
 
-A proposta é oferecer uma experiência simples, intuitiva e acessível, facilitando a organização da rotina e o acesso a informações importantes.
+O Conecta60+ é uma plataforma web desenvolvida com o objetivo de facilitar o acesso à tecnologia para pessoas com 60 anos ou mais, promovendo autonomia, praticidade e inclusão digital.
 
-## 🎯 Objetivo
+A proposta é oferecer uma interface simples, intuitiva e acessível, permitindo que os usuários organizem atividades do cotidiano e mantenham informações importantes em um só lugar.
 
-Desenvolver uma solução digital que auxilie pessoas idosas a utilizarem recursos tecnológicos no dia a dia, reduzindo dificuldades no uso de aplicativos e serviços digitais.
+## Objetivo
 
-## ✨ Principais funcionalidades
+Desenvolver uma aplicação que contribua para a inclusão digital da população idosa, oferecendo ferramentas que facilitem a organização pessoal e o acesso a informações importantes.
 
-- **Autenticação de usuários:** cadastro e acesso individual à plataforma.
-- **Gerenciamento de compromissos:** cadastro e organização de compromissos.
-- **Sistema de lembretes:** criação e visualização de lembretes.
-- **Gerenciamento de contatos:** cadastro, consulta e exclusão de contatos.
-- **Assistente virtual:** espaço destinado a auxiliar o usuário com dúvidas e orientações.
+## Funcionalidades
 
-## 🛠️ Tecnologias utilizadas
+- **Cadastro e login:** permite o acesso individual dos usuários à plataforma.
+- **Agenda:** permite cadastrar, visualizar e excluir compromissos.
+- **Lembretes:** permite cadastrar, visualizar e excluir lembretes importantes.
+- **Contatos importantes:** permite cadastrar, visualizar e excluir contatos, além de iniciar uma ligação pelo dispositivo.
+- **Assistente Conecta60+:** possui uma interface inicial de apresentação do assistente, ainda sem integração com inteligência artificial.
 
-| Tecnologia | Aplicação |
-|---|---|
-| React | Desenvolvimento da interface |
-| Vite | Ambiente de desenvolvimento |
-| JavaScript | Lógica da aplicação |
-| CSS | Estilização e layout |
-| Supabase | Banco de dados e autenticação |
-| Git e GitHub | Versionamento e gerenciamento do projeto |
+## Tecnologias utilizadas
 
-## 🗂️ Estrutura do projeto
+- React
+- JavaScript
+- HTML
+- CSS
+- Vite
+- Supabase
+- PostgreSQL
+- Git e GitHub
 
-```text
-projeto-engenharia-software/
-├── conecta60/
-│   ├── public/
-│   ├── src/
-│   │   ├── assets/
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   ├── auth.jsx
-│   │   ├── AuthContext.jsx
-│   │   ├── index.css
-│   │   ├── main.jsx
-│   │   └── supabase.js
-│   ├── index.html
-│   ├── package.json
-│   ├── package-lock.json
-│   └── vite.config.js
-├── docs/
-├── img.png
-└── README.md
-```
-## ▶️ Como executar o projeto
+## Acessibilidade
+
+A aplicação busca proporcionar uma experiência simples e acessível, utilizando:
+
+- Textos com tamanho confortável para leitura.
+- Botões grandes e de fácil identificação.
+- Contraste entre texto e plano de fundo.
+- Navegação intuitiva.
+- Interface adaptável a dispositivos móveis.
+
+## Armazenamento e autenticação
+
+O sistema utiliza o Supabase para autenticação dos usuários e armazenamento dos dados no banco de dados PostgreSQL.
+
+Os registros são associados à conta do usuário, permitindo o acesso individual às informações cadastradas.
+
+## Limitações do MVP
+
+- A verificação automática dos lembretes depende de a aplicação estar aberta.
+- A realização de ligações depende dos recursos disponíveis no dispositivo.
+- O assistente possui uma interface inicial, mas ainda não conta com integração de inteligência artificial.
+
+## Como executar o projeto
+
+É necessário ter o Node.js e o npm instalados.
 
 1. Clone o repositório:
 
@@ -74,20 +76,24 @@ cd projeto-engenharia-software/conecta60
 npm install
 ```
 
-4. Execute a aplicação:
+4. Crie um arquivo `.env` dentro da pasta `conecta60` e configure:
+
+```env
+VITE_SUPABASE_URL=sua_url_do_supabase
+VITE_SUPABASE_ANON_KEY=sua_chave_publica_do_supabase
+```
+5. Inicie a aplicação:
 
 ```bash
 npm run dev
 ```
 
-## 📚 Contexto acadêmico
+6. Acesse o endereço disponibilizado pelo Vite no navegador.
 
-Projeto desenvolvido para a disciplina de **Engenharia de Software**, com foco na aplicação prática dos conceitos de desenvolvimento, documentação, organização e gerenciamento de projetos.
+## Contexto acadêmico
 
-## 👩‍💻 Autoria
+Projeto desenvolvido para a disciplina de Engenharia de Software, com foco em impacto social, inclusão digital e desenvolvimento de uma solução tecnológica acessível.
 
-Desenvolvido por **Borges77k**.
+## Desenvolvedores
 
----
-
-*Conecta60+ — Conectando pessoas, facilitando o dia a dia e promovendo autonomia digital.*
+Projeto acadêmico desenvolvido pela equipe responsável pelo Conecta60+.

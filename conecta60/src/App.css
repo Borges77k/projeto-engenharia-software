@@ -237,7 +237,7 @@ footer {
 .excluir {
   padding: 12px 18px;
   border: none;
-  border-radius: 8px;
+  border-radius: 20px !important;
   background: #a83232;
   color: white;
   font-size: 16px;
@@ -336,8 +336,265 @@ a:focus-visible {
 }.agenda h1 {
   font-size: 28px;
   line-height: 1.3;
+}.botao-sair {
+  background-color: #c62828;
+  color: white;
+  border: none;
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: bold;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
 }
 
-.agenda > p {
+.botao-sair:hover {
+  background-color: #a61f1f;
+}
+
+/* ===== CONECTA60+ | ACESSIBILIDADE E LOGIN ===== */
+
+.auth-container,
+.auth-page,
+.login-container {
+  font-family: Arial, sans-serif;
+}
+
+.auth-container input,
+.auth-page input,
+.login-container input {
+  width: 100%;
+  min-height: 55px;
+  padding: 14px;
+  margin: 10px 0;
+  border: 2px solid #d5e2d8;
+  border-radius: 12px;
   font-size: 18px;
+  box-sizing: border-box;
+}
+
+.auth-container button,
+.auth-page button,
+.login-container button {
+  min-height: 55px;
+  padding: 14px 24px;
+  border: none;
+  border-radius: 12px;
+  background-color: #205c46;
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.auth-container button:hover,
+.auth-page button:hover,
+.login-container button:hover {
+  background-color: #164633;
+  transform: scale(1.02);
+}
+
+.auth-container input:focus,
+.auth-page input:focus,
+.login-container input:focus {
+  outline: 3px solid #8bc6a5;
+  border-color: #205c46;
+}
+/* ===== LOGIN CONECTA60+ ===== */
+
+.auth-wrapper {
+  min-height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #eaf4ee, #d6e9dd);
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+/* Título */
+.auth-wrapper h1 {
+  font-size: 38px;
+  color: #205c46;
+  margin-bottom: 12px;
+  font-weight: 800;
+}
+
+/* Cartão do login */
+.auth-wrapper h2 {
+  font-size: 28px;
+  color: #234d3b;
+  margin-bottom: 25px;
+}
+
+/* Formulário */
+.auth-wrapper form {
+  width: 100%;
+  max-width: 420px;
+  background: white;
+  padding: 35px;
+  box-sizing: border-box;
+  border-radius: 24px;
+  box-shadow: 0 8px 30px rgba(32, 92, 70, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Campos */
+.auth-wrapper input {
+  width: 100%;
+  min-height: 58px;
+  padding: 15px;
+  box-sizing: border-box;
+  border: 2px solid #d8e5dc;
+  border-radius: 12px;
+  font-size: 18px;
+  background: #fbfdfb;
+  color: #24382e;
+}
+
+.auth-wrapper input:focus {
+  outline: 3px solid #a8d2b8;
+  border-color: #205c46;
+}
+
+/* Botões */
+.auth-wrapper button {
+  width: 100%;
+  min-height: 58px;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: #205c46;
+  color: white;
+  font-size: 19px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.auth-wrapper button:hover {
+  background: #164633;
+}
+
+/* Texto auxiliar */
+.auth-wrapper p {
+  font-size: 18px;
+  color: #385746;
+  margin-top: 22px;
+}
+
+/* Botão de cadastro/voltar */
+.auth-wrapper > button {
+  max-width: 420px;
+  background: #ffffff;
+  color: #205c46;
+  border: 2px solid #205c46;
+}
+
+.auth-wrapper > button:hover {
+  background: #e3f0e7;
+  color: #164633;
+}
+
+/* Celular */
+@media (max-width: 480px) {
+  .auth-wrapper form {
+    padding: 24px;
+  }
+
+  .auth-wrapper h1 {
+    font-size: 32px;
+  }
+
+  .auth-wrapper h2 {
+    font-size: 24px;
+  }
+}
+/* Assistente Conecta60+ */
+.assistente-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  margin: 20px 0;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.mensagem-usuario {
+  align-self: flex-end;
+  background-color: #d9f2e5;
+  color: #245b46;
+  padding: 14px 18px;
+  border-radius: 18px 18px 4px 18px;
+  max-width: 75%;
+  text-align: left;
+  line-height: 1.5;
+}
+
+.mensagem-assistente {
+  align-self: flex-start;
+  background-color: #f0f5f2;
+  color: #333;
+  padding: 14px 18px;
+  border-radius: 18px 18px 18px 4px;
+  max-width: 75%;
+  text-align: left;
+  line-height: 1.5;
+}
+/* Correção visual dos balões da assistente */
+.agenda .assistente-chat {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 18px !important;
+  padding: 20px !important;
+  margin: 20px 0 !important;
+}
+
+.agenda .assistente-chat .mensagem-usuario {
+  display: block !important;
+  width: fit-content !important;
+  max-width: 75% !important;
+  margin-left: auto !important;
+  padding: 14px 20px !important;
+  background: #d9f2e5 !important;
+  color: #245b46 !important;
+  border-radius: 18px 18px 4px 18px !important;
+  text-align: left !important;
+}
+
+.agenda .assistente-chat .mensagem-assistente {
+  display: block !important;
+  width: fit-content !important;
+  max-width: 75% !important;
+  margin-right: auto !important;
+  padding: 14px 20px !important;
+  background: #f0f5f2 !important;
+  color: #263b32 !important;
+  border-radius: 18px 18px 18px 4px !important;
+  text-align: left !important;
+}
+/* Botão da Assistente Conecta60+ */
+.assistente-form button {
+  background-color: #245c46;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 20px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.assistente-form button:hover {
+  background-color: #17432f;
 }
