@@ -1,6 +1,5 @@
-# projeto-engenharia-software
-Projeto acadêmico desenvolvido para a disciplina de Engenharia de Software.
-# Conecta60+
+
+# Conecta60+ — Projeto de Engenharia de Software
 
 **Tecnologia mais simples, vida mais conectada.**
 
@@ -12,15 +11,15 @@ A proposta é oferecer uma interface simples, intuitiva e acessível, permitindo
 
 ## Objetivo
 
-Desenvolver uma aplicação que contribua para a inclusão digital da população idosa, oferecendo ferramentas que facilitem a organização pessoal e a comunicação.
+Desenvolver uma aplicação que contribua para a inclusão digital da população idosa, oferecendo ferramentas que facilitem a organização pessoal e o acesso a informações importantes.
 
 ## Funcionalidades
 
-O projeto conta com três funcionalidades principais:
-
+- **Cadastro e login:** permite o acesso individual dos usuários à plataforma.
 - **Agenda:** permite cadastrar, visualizar e excluir compromissos.
 - **Lembretes:** permite cadastrar, visualizar e excluir lembretes importantes.
 - **Contatos importantes:** permite cadastrar, visualizar e excluir contatos, além de iniciar uma ligação pelo dispositivo.
+- **Assistente Conecta60+:** possui uma interface inicial de apresentação do assistente, ainda sem integração com inteligência artificial.
 
 ## Tecnologias utilizadas
 
@@ -29,8 +28,9 @@ O projeto conta com três funcionalidades principais:
 - HTML
 - CSS
 - Vite
-- LocalStorage para armazenamento de dados no navegador.
-- Git e GitHub para controle de versão e gerenciamento do código.
+- Supabase
+- PostgreSQL
+- Git e GitHub
 
 ## Acessibilidade
 
@@ -41,6 +41,18 @@ A aplicação busca proporcionar uma experiência simples e acessível, utilizan
 - Contraste entre texto e plano de fundo.
 - Navegação intuitiva.
 - Interface adaptável a dispositivos móveis.
+
+## Armazenamento e autenticação
+
+O sistema utiliza o Supabase para autenticação dos usuários e armazenamento dos dados no banco de dados PostgreSQL.
+
+Os registros são associados à conta do usuário, permitindo o acesso individual às informações cadastradas.
+
+## Limitações do MVP
+
+- A verificação automática dos lembretes depende de a aplicação estar aberta.
+- A realização de ligações depende dos recursos disponíveis no dispositivo.
+- O assistente possui uma interface inicial, mas ainda não conta com integração de inteligência artificial.
 
 ## Como executar o projeto
 
@@ -64,13 +76,19 @@ cd projeto-engenharia-software/conecta60
 npm install
 ```
 
-4. Inicie a aplicação:
+4. Crie um arquivo `.env` dentro da pasta `conecta60` e configure:
+
+```env
+VITE_SUPABASE_URL=sua_url_do_supabase
+VITE_SUPABASE_ANON_KEY=sua_chave_publica_do_supabase
+```
+5. Inicie a aplicação:
 
 ```bash
 npm run dev
 ```
 
-5. Acesse o endereço disponibilizado pelo Vite no navegador.
+6. Acesse o endereço disponibilizado pelo Vite no navegador.
 
 ## Contexto acadêmico
 

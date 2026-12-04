@@ -1,11 +1,10 @@
-
 # Requisitos do Sistema — Conecta60+
 
 ## 1. Introdução
 
 O Conecta60+ é uma plataforma web desenvolvida para promover a inclusão digital e apoiar a autonomia de pessoas com 60 anos ou mais.
 
-O sistema oferece ferramentas simples para organizar compromissos, criar lembretes e cadastrar contatos importantes.
+O sistema oferece ferramentas simples e acessíveis para organizar compromissos, criar lembretes e cadastrar contatos importantes.
 
 ## 2. Requisitos Funcionais
 
@@ -23,10 +22,10 @@ Os requisitos funcionais descrevem as ações que o sistema deve permitir ao usu
 | RF08 | Permitir a visualização dos contatos cadastrados. |
 | RF09 | Permitir a exclusão de contatos. |
 | RF10 | Permitir que o usuário inicie uma ligação pelo telefone cadastrado, por meio do dispositivo. |
-| RF11 | Manter os dados cadastrados armazenados no navegador por meio do localStorage. |
+| RF11 | Permitir o armazenamento dos dados cadastrados no banco de dados Supabase. |
+| RF12 | Permitir o cadastro e a autenticação individual dos usuários. |
 
-## 3. Requisitos Não Funcionais
-
+## 3. Requisitos Não Funcionais e Restrições Técnicas
 Os requisitos não funcionais descrevem características de qualidade e funcionamento do sistema.
 
 | Código | Requisito |
@@ -38,7 +37,8 @@ Os requisitos não funcionais descrevem características de qualidade e funciona
 | RNF05 | A aplicação deve ser responsiva, adaptando-se a diferentes tamanhos de tela. |
 | RNF06 | Os elementos devem permitir navegação por teclado, com indicação visual de foco. |
 | RNF07 | O sistema deve utilizar React, JavaScript, HTML e CSS em seu desenvolvimento. |
-| RNF08 | Os dados devem permanecer armazenados no navegador mesmo após o fechamento e a reabertura da página, enquanto os dados locais não forem apagados. |
+| RNF08 | Os dados devem permanecer armazenados no Supabase e associados à conta do usuário. |
+| RNF09 | O sistema deve utilizar autenticação para controlar o acesso individual dos usuários. |
 
 ## 4. Tecnologias Utilizadas
 
@@ -47,15 +47,16 @@ Os requisitos não funcionais descrevem características de qualidade e funciona
 - HTML
 - CSS
 - Vite
-- localStorage
+- Supabase
+- PostgreSQL
+- Git e GitHub
 
 ## 5. Limitações do MVP
 
-- O sistema não possui banco de dados ou servidor próprio.
-- Os dados ficam armazenados localmente no navegador.
-- Os lembretes não enviam notificações automáticas.
+- O sistema utiliza o Supabase como serviço de banco de dados e autenticação.
+- A verificação automática de lembretes depende da aplicação estar aberta.
 - A realização de ligações depende dos recursos disponíveis no dispositivo.
-- O assistente virtual com inteligência artificial não faz parte da versão atual do MVP.
+- O assistente virtual possui uma interface inicial, mas ainda não conta com integração de inteligência artificial.
 
 ## 6. Público-alvo
 
