@@ -517,3 +517,84 @@ a:focus-visible {
     font-size: 24px;
   }
 }
+/* Assistente Conecta60+ */
+.assistente-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  margin: 20px 0;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.mensagem-usuario {
+  align-self: flex-end;
+  background-color: #d9f2e5;
+  color: #245b46;
+  padding: 14px 18px;
+  border-radius: 18px 18px 4px 18px;
+  max-width: 75%;
+  text-align: left;
+  line-height: 1.5;
+}
+
+.mensagem-assistente {
+  align-self: flex-start;
+  background-color: #f0f5f2;
+  color: #333;
+  padding: 14px 18px;
+  border-radius: 18px 18px 18px 4px;
+  max-width: 75%;
+  text-align: left;
+  line-height: 1.5;
+}
+/* Correção visual dos balões da assistente */
+.agenda .assistente-chat {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 18px !important;
+  padding: 20px !important;
+  margin: 20px 0 !important;
+}
+
+.agenda .assistente-chat .mensagem-usuario {
+  display: block !important;
+  width: fit-content !important;
+  max-width: 75% !important;
+  margin-left: auto !important;
+  padding: 14px 20px !important;
+  background: #d9f2e5 !important;
+  color: #245b46 !important;
+  border-radius: 18px 18px 4px 18px !important;
+  text-align: left !important;
+}
+
+.agenda .assistente-chat .mensagem-assistente {
+  display: block !important;
+  width: fit-content !important;
+  max-width: 75% !important;
+  margin-right: auto !important;
+  padding: 14px 20px !important;
+  background: #f0f5f2 !important;
+  color: #263b32 !important;
+  border-radius: 18px 18px 18px 4px !important;
+  text-align: left !important;
+}
+/* Botão da Assistente Conecta60+ */
+.assistente-form button {
+  background-color: #245c46;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 20px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.assistente-form button:hover {
+  background-color: #17432f;
+}

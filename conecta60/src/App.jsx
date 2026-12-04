@@ -34,6 +34,49 @@ async function solicitarPermissaoNotificacao() {
 }
   // Controla qual tela está aberta
   const [tela, setTela] = useState('inicio')
+  // Estados da Assistente Conecta60+
+const [mensagemUsuario, setMensagemUsuario] = useState('')
+
+const [mensagensAssistente, setMensagensAssistente] = useState([
+  {
+    tipo: 'assistente',
+    texto: 'Olá! 😊 Sou a Assistente Conecta60+. Posso ajudar você a usar sua agenda, seus lembretes e seus contatos.'
+  }
+])
+function enviarMensagem(e) {
+  e.preventDefault()
+
+  if (!mensagemUsuario.trim()) return
+
+  const pergunta = mensagemUsuario.toLowerCase()
+  let resposta = ''
+
+  if (pergunta.includes('agenda') || pergunta.includes('compromisso')) {
+    resposta = 'Para organizar seus compromissos, acesse Minha agenda. Lá você pode cadastrar, visualizar e excluir seus compromissos. 😊'
+  } else if (pergunta.includes('lembrete')) {
+    resposta = 'Para criar um lembrete, acesse a opção Lembretes na tela inicial. Você poderá informar o nome, a data e o horário. 🔔'
+  } else if (pergunta.includes('contato') || pergunta.includes('telefone') || pergunta.includes('ligar')) {
+    resposta = 'Na opção Contatos, você pode cadastrar pessoas importantes e utilizar o botão Ligar para iniciar uma chamada pelo dispositivo. 📞'
+  } else if (pergunta.includes('ajuda') || pergunta.includes('fazer')) {
+    resposta = 'Claro! Posso explicar como usar a agenda, os lembretes e os contatos. Sobre qual deles você gostaria de saber? 💚'
+  } else if (
+    pergunta.includes('oi') ||
+    pergunta.includes('olá') ||
+    pergunta.includes('bom dia')
+  ) {
+    resposta = 'Olá! 😊 Que bom ter você aqui. Como posso ajudar hoje?'
+  } else {
+    resposta = 'Ainda não sei responder a essa pergunta. Posso ajudar com a agenda, os lembretes e os contatos. Tente perguntar sobre uma dessas opções. 💚'
+  }
+
+  setMensagensAssistente((mensagens) => [
+    ...mensagens,
+    { tipo: 'usuario', texto: mensagemUsuario },
+    { tipo: 'assistente', texto: resposta }
+  ])
+
+  setMensagemUsuario('')
+}
   // Campos dos lembretes
 const [lembretes, setLembretes] = useState(() => {
   const dadosSalvos = localStorage.getItem('lembretes')
@@ -747,30 +790,51 @@ async function excluirLembrete(id) {
       )}
             {/* Página do Assistente */}
       {tela === 'assistente' && (
-        <section className="agenda">
+  <section className="agenda">
+    <button
+      className="voltar"
+      onClick={() => setTela('inicio')}
+    >
+      ← Voltar ao início
+    </button>
 
-          <button
-            className="voltar"
-            onClick={() => setTela('inicio')}
-          >
-            ← Voltar ao início
-          </button>
+    <h1>Assistente Conecta60+ 💬</h1>
 
-          <h1>Assistente Conecta60+ 💬</h1>
+    <p>
+      Olá! Estou aqui para ajudar você.
+      Pode me perguntar sobre a agenda, os lembretes e os contatos.
+    </p>
 
-          <p>
-            Olá! Estou aqui para ajudar você.
-            Pode me perguntar o que precisar!
-          </p>
+    <div className="assistente-chat">
+      {mensagensAssistente.map((mensagem, index) => (
+        <div
+          key={index}
+          className={
+            mensagem.tipo === 'usuario'
+              ? 'mensagem-usuario'
+              : 'mensagem-assistente'
+          }
+        >
+          {mensagem.texto}
+        </div>
+      ))}
+    </div>
 
-          <div className="assistente-chat">
-            <div className="mensagem-assistente">
-              Olá! 😊 Como posso ajudar você hoje?
-            </div>
-          </div>
+    <form onSubmit={enviarMensagem} className="assistente-form">
+      <input
+        type="text"
+        value={mensagemUsuario}
+        onChange={(e) => setMensagemUsuario(e.target.value)}
+        placeholder="Digite sua pergunta..."
+        aria-label="Digite sua pergunta para a assistente"
+      />
 
-        </section>
-      )}
+      <button type="submit">
+        Enviar
+      </button>
+    </form>
+  </section>
+)}
       {/* Página de contatos */}
       {tela === 'contatos' && (
         <section className="agenda">
