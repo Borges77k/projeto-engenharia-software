@@ -32,7 +32,6 @@ Desenvolver uma solução digital que auxilie pessoas idosas a utilizarem recurs
 | Git e GitHub | Versionamento e gerenciamento do projeto |
 
 ## 🗂️ Estrutura do projeto
-## 📁 Estrutura do projeto
 
 ```text
 projeto-engenharia-software/
