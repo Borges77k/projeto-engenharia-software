@@ -1,8 +1,37 @@
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import './App.css'
-
+import { supabase } from './supabase'
+import { useAuth } from './AuthContext'
 function App() {
+  const { usuario, sair } = useAuth()
+  const notificacoesEnviadas = useRef(
+  JSON.parse(localStorage.getItem('notificacoesEnviadas') || '[]')
+)
+const alarmesLembretesEnviados = useRef(
+  JSON.parse(localStorage.getItem('alarmesLembretesEnviados') || '[]')
+)
+ // Permissão para notificações
+const [permissaoNotificacao, setPermissaoNotificacao] = useState(
+  typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
+)
+async function solicitarPermissaoNotificacao() {
+  if (!('Notification' in window)) {
+    alert('Seu navegador não suporta notificações.')
+    return
+  }
+
+  const permissao = await Notification.requestPermission()
+  setPermissaoNotificacao(permissao)
+
+  if (permissao === 'granted') {
+    new Notification('Conecta60+', {
+      body: 'Notificações ativadas com sucesso! 💚'
+    })
+  } else {
+    alert('As notificações não foram autorizadas.')
+  }
+}
   // Controla qual tela está aberta
   const [tela, setTela] = useState('inicio')
   // Campos dos lembretes
@@ -35,6 +64,58 @@ const [telefoneContato, setTelefoneContato] = useState('')
   const [horario, setHorario] = useState('')
 
   // Salva os compromissos automaticamente
+ // Carrega os compromissos do Supabase ao entrar
+useEffect(() => {
+  async function buscarCompromissos() {
+    const { data, error } = await supabase
+      .from('compromissos')
+      .select('*')
+      .eq('user_id', usuario.id)
+
+    if (error) {
+      console.error('Erro ao carregar compromissos:', error)
+      return
+    }
+
+    setCompromissos(data || [])
+    data?.forEach((compromisso) => {
+      const dataCompromisso = new Date(
+        compromisso.data + 'T00:00:00'
+      )
+
+      const hoje = new Date()
+      hoje.setHours(0, 0, 0, 0)
+
+      const amanha = new Date(hoje)
+      amanha.setDate(hoje.getDate() + 1)
+
+      if (dataCompromisso.getTime() === amanha.getTime()) {
+  const idNotificacao = `${compromisso.id}-${compromisso.data}`
+
+  if (
+    !notificacoesEnviadas.current.includes(idNotificacao) &&
+    'Notification' in window &&
+    Notification.permission === 'granted'
+  ) {
+    new Notification('Compromisso amanhã! 📅', {
+      body: `${compromisso.nome} às ${compromisso.horario}`,
+    })
+
+    notificacoesEnviadas.current.push(idNotificacao)
+
+    localStorage.setItem(
+      'notificacoesEnviadas',
+      JSON.stringify(notificacoesEnviadas.current)
+    )
+  }
+}
+    })
+  }
+
+  if (usuario?.id) {
+    buscarCompromissos()
+  }
+}, [usuario?.id])
   useEffect(() => {
     localStorage.setItem(
       'compromissos',
@@ -47,6 +128,27 @@ const [telefoneContato, setTelefoneContato] = useState('')
     JSON.stringify(lembretes)
   )
 }, [lembretes])
+
+// Carrega os lembretes do Supabase
+useEffect(() => {
+  async function buscarLembretes() {
+    const { data, error } = await supabase
+      .from('lembretes')
+      .select('*')
+      .eq('user_id', usuario.id)
+
+    if (error) {
+      console.error('Erro ao carregar lembretes:', error)
+      return
+    }
+
+    setLembretes(data || [])
+  }
+
+  if (usuario?.id) {
+    buscarLembretes()
+  }
+}, [usuario?.id])
 // Salva os contatos automaticamente
 useEffect(() => {
   localStorage.setItem(
@@ -54,44 +156,132 @@ useEffect(() => {
     JSON.stringify(contatos)
   )
 }, [contatos])
-  // Adiciona um compromisso
-  function adicionarCompromisso(event) {
-    event.preventDefault()
 
-    if (!nome.trim() || !data || !horario) {
-      alert('Preencha todos os campos!')
+// Carrega os contatos do Supabase
+useEffect(() => {
+  async function buscarContatos() {
+    const { data, error } = await supabase
+      .from('contatos')
+      .select('*')
+      .eq('user_id', usuario.id)
+
+    if (error) {
+      console.error('Erro ao carregar contatos:', error)
       return
     }
 
-    const novoCompromisso = {
-      id: Date.now(),
-      nome: nome.trim(),
-      data,
-      horario
-    }
-
-    setCompromissos((listaAtual) => [
-      ...listaAtual,
-      novoCompromisso
-    ])
-
-    setNome('')
-    setData('')
-    setHorario('')
+    setContatos(data || [])
   }
+
+  if (usuario?.id) {
+    buscarContatos()
+  }
+}, [usuario?.id])
+// Verifica os lembretes e dispara o alarme na data e horário
+useEffect(() => {
+  const verificarAlarmes = () => {
+    const agora = new Date()
+
+    lembretes.forEach((lembrete) => {
+      const dataHoraLembrete = new Date(
+        `${lembrete.data}T${lembrete.horario}`
+      )
+
+      const idAlarme = `${lembrete.id}-${lembrete.data}-${lembrete.horario}`
+
+      if (
+        agora >= dataHoraLembrete &&
+        agora.getTime() - dataHoraLembrete.getTime() < 60000 &&
+        !alarmesLembretesEnviados.current.includes(idAlarme) &&
+        Notification.permission === 'granted'
+      ) {
+        new Notification('⏰ Hora do lembrete!', {
+          body: lembrete.nome,
+        })
+
+        alarmesLembretesEnviados.current.push(idAlarme)
+
+        localStorage.setItem(
+          'alarmesLembretesEnviados',
+          JSON.stringify(alarmesLembretesEnviados.current)
+        )
+      }
+    })
+  }
+
+  verificarAlarmes()
+
+  const intervalo = setInterval(verificarAlarmes, 10000)
+
+  return () => clearInterval(intervalo)
+}, [lembretes])
+  // Adiciona um compromisso
+  async function adicionarCompromisso (event) {
+  event.preventDefault()
+
+  if (!nome.trim() || !data || !horario) {
+    alert('Preencha todos os campos!')
+    return
+  }
+
+  if (!usuario) {
+    alert('Você precisa estar logado!')
+    return
+  }
+
+  const { data: novoCompromisso, error } = await supabase
+    .from('compromissos')
+    .insert({
+      user_id: usuario.id,
+      nome: nome.trim(),
+      data: data,
+      horario: horario
+    })
+    .select()
+    .single()
+
+  if (error) {
+  console.error('Erro ao salvar compromisso:', error)
+  alert('Erro ao salvar: ' + error.message)
+  return
+  }
+
+  setCompromissos((listaAtual) => [
+    ...listaAtual,
+    novoCompromisso
+  ])
+
+  setNome('')
+  setData('')
+  setHorario('')
+
+  alert('Compromisso salvo com sucesso!')
+}
 
   // Exclui um compromisso
-  function excluirCompromisso(id) {
-    const confirmar = window.confirm(
-      'Deseja realmente excluir este compromisso?'
-    )
+  async function excluirCompromisso(id) {
+  const confirmar = window.confirm(
+    'Deseja realmente excluir este compromisso?'
+  )
 
-    if (confirmar) {
-      setCompromissos((listaAtual) =>
-        listaAtual.filter((item) => item.id !== id)
-      )
+  if (confirmar) {
+    const { error } = await supabase
+      .from('compromissos')
+      .delete()
+      .eq('id', id)
+      .eq('user_id', usuario.id)
+
+    if (error) {
+      console.error('Erro ao excluir compromisso:', error)
+      alert('Não foi possível excluir o compromisso.')
+      return
     }
+
+    setCompromissos((listaAtual) =>
+      listaAtual.filter((item) => item.id !== id)
+    )
   }
+}
 
   // Formata a data para o padrão brasileiro
   function formatarData(data) {
@@ -99,80 +289,131 @@ useEffect(() => {
     return `${dia}/${mes}/${ano}`
   }
   // Adiciona um lembrete
-  function adicionarLembrete(event) {
-    event.preventDefault()
+async function adicionarLembrete(event) {
+  event.preventDefault()
 
-    if (!nomeLembrete.trim() || !dataLembrete || !horarioLembrete) {
-      alert('Preencha todos os campos!')
-      return
-    }
+  if (!nomeLembrete.trim() || !dataLembrete || !horarioLembrete) {
+    alert('Preencha todos os campos!')
+    return
+  }
 
-    const novoLembrete = {
-      id: Date.now(),
+  if (!usuario) {
+    alert('Você precisa estar logado!')
+    return
+  }
+
+  const { data: novoLembrete, error } = await supabase
+    .from('lembretes')
+    .insert({
+      user_id: usuario.id,
       nome: nomeLembrete.trim(),
       data: dataLembrete,
       horario: horarioLembrete
-    }
+    })
+    .select()
+    .single()
 
-    setLembretes((listaAtual) => [
-      ...listaAtual,
-      novoLembrete
-    ])
-
-    setNomeLembrete('')
-    setDataLembrete('')
-    setHorarioLembrete('')
-
+  if (error) {
+    console.error('Erro ao salvar lembrete:', error)
+    alert('Erro ao salvar lembrete!')
+    return
   }
+
+  setLembretes((listaAtual) => [...listaAtual, novoLembrete])
+
+  setNomeLembrete('')
+  setDataLembrete('')
+  setHorarioLembrete('')
+
+  alert('Lembrete salvo com sucesso!')
+}
   // Adiciona um contato
-  function adicionarContato(event) {
-    event.preventDefault()
+  async function adicionarContato(event) {
+  event.preventDefault()
 
-    if (!nomeContato.trim() || !telefoneContato.trim()) {
-      alert('Preencha todos os campos!')
-      return
-    }
+  if (!nomeContato.trim() || !telefoneContato.trim()) {
+    alert('Preencha todos os campos!')
+    return
+  }
 
-    const novoContato = {
-      id: Date.now(),
+  if (!usuario) {
+    alert('Você precisa estar logado!')
+    return
+  }
+
+  const { data: novoContato, error } = await supabase
+    .from('contatos')
+    .insert({
+      user_id: usuario.id,
       nome: nomeContato.trim(),
       telefone: telefoneContato.trim()
-    }
+    })
+    .select()
+    .single()
 
-    setContatos((listaAtual) => [
-      ...listaAtual,
-      novoContato
-    ])
-
-    setNomeContato('')
-    setTelefoneContato('')
+  if (error) {
+    console.error('Erro ao salvar contato:', error)
+    alert('Erro ao salvar contato!')
+    return
   }
+
+  setContatos((listaAtual) => [...listaAtual, novoContato])
+
+  setNomeContato('')
+  setTelefoneContato('')
+
+  alert('Contato salvo com sucesso!')
+}
 
   // Exclui um contato
-  function excluirContato(id) {
-    const confirmar = window.confirm(
-      'Deseja realmente excluir este contato?'
-    )
+async function excluirContato(id) {
+  const confirmar = window.confirm(
+    'Deseja realmente excluir este contato?'
+  )
 
-    if (confirmar) {
-      setContatos((listaAtual) =>
-        listaAtual.filter((item) => item.id !== id)
-      )
-    }
+  if (!confirmar) return
+
+  const { error } = await supabase
+    .from('contatos')
+    .delete()
+    .eq('id', id)
+    .eq('user_id', usuario.id)
+
+  if (error) {
+    console.error('Erro ao excluir contato:', error)
+    alert('Não foi possível excluir o contato.')
+    return
   }
+
+  setContatos((listaAtual) =>
+    listaAtual.filter((item) => item.id !== id)
+  )
+}
 
   // Exclui um lembrete
-  function excluirLembrete(id) {
-    const confirmar = window.confirm(
-      'Deseja realmente excluir este lembrete?'
-    )
+async function excluirLembrete(id) {
+  const confirmar = window.confirm(
+    'Deseja realmente excluir este lembrete?'
+  )
 
-    if (confirmar) {
-      setLembretes((listaAtual) =>
-        listaAtual.filter((item) => item.id !== id)
-      )
-    }
+  if (!confirmar) return
+
+  const { error } = await supabase
+    .from('lembretes')
+    .delete()
+    .eq('id', id)
+    .eq('user_id', usuario.id)
+
+  if (error) {
+    console.error('Erro ao excluir lembrete:', error)
+    alert('Não foi possível excluir o lembrete.')
+    return
   }
+
+  setLembretes((listaAtual) =>
+    listaAtual.filter((item) => item.id !== id)
+  )
+}
   return (
     <main className="pagina">
 
@@ -184,6 +425,9 @@ useEffect(() => {
 
         <p>
           Tecnologia mais simples, vida mais conectada.
+          <button className="botao-sair" onClick={sair}>
+  Sair
+</button>
         </p>
       </header>
 
@@ -228,13 +472,31 @@ useEffect(() => {
   <small>Acesse seus contatos importantes</small>
 </button>
 
-            <button className="cartao">
+            <button
+  className="cartao"
+  onClick={() => setTela('assistente')}
+>
               <span className="icone">💬</span>
               <span>Assistente</span>
               <small>Precisa de ajuda? Estamos aqui!</small>
             </button>
 
           </section>
+          <section className="notificacoes">
+  <button
+    type="button"
+    onClick={solicitarPermissaoNotificacao}
+    disabled={permissaoNotificacao === 'granted'}
+  >
+    🔔 {permissaoNotificacao === 'granted'
+      ? 'Notificações ativadas'
+      : 'Ativar notificações'}
+  </button>
+
+  <small>
+    Receba avisos importantes sobre seus compromissos.
+  </small>
+</section>
         </>
       )}
 
@@ -483,6 +745,32 @@ useEffect(() => {
 
         </section>
       )}
+            {/* Página do Assistente */}
+      {tela === 'assistente' && (
+        <section className="agenda">
+
+          <button
+            className="voltar"
+            onClick={() => setTela('inicio')}
+          >
+            ← Voltar ao início
+          </button>
+
+          <h1>Assistente Conecta60+ 💬</h1>
+
+          <p>
+            Olá! Estou aqui para ajudar você.
+            Pode me perguntar o que precisar!
+          </p>
+
+          <div className="assistente-chat">
+            <div className="mensagem-assistente">
+              Olá! 😊 Como posso ajudar você hoje?
+            </div>
+          </div>
+
+        </section>
+      )}
       {/* Página de contatos */}
       {tela === 'contatos' && (
         <section className="agenda">
@@ -490,6 +778,7 @@ useEffect(() => {
           <button
             className="voltar"
             onClick={() => setTela('inicio')}
+            
           >
             ← Voltar ao início
           </button>

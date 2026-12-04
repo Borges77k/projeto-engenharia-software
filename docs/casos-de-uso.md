@@ -1,9 +1,12 @@
+
 # Diagrama de Casos de Uso — Conecta60+
 
-## Ator principal
-- Pessoa usuária (60+)
+## 1. Ator principal
 
-## Casos de uso
+- Pessoa usuária (60+).
+
+## 2. Casos de uso
+
 - Acessar a plataforma.
 - Visualizar a agenda.
 - Cadastrar compromisso.
@@ -19,25 +22,48 @@
 - Excluir contato.
 - Iniciar ligação para um contato.
 
-## Descrição
+## 3. Descrição
+
 O diagrama representa as principais interações da pessoa usuária com o Conecta60+, permitindo organizar compromissos, criar lembretes e manter contatos importantes em uma interface simples e acessível.
 
-
-## Diagrama
+## 4. Diagrama
 
 ```mermaid
 flowchart TD
     U["Pessoa usuária (60+)"]
 
-    subgraph CONECTA["Conecta60+"]
-        A["Organizar compromissos"]
-        L["Criar e consultar lembretes"]
-        C["Cadastrar e consultar contatos"]
-        E["Excluir compromissos, lembretes e contatos"]
+    subgraph CONECTA["Sistema Conecta60+"]
+        A["Cadastrar-se e fazer login"]
+
+        subgraph COMP["Compromissos"]
+            B["Cadastrar compromisso"]
+            C["Consultar compromissos"]
+            D["Excluir compromisso"]
+        end
+
+        subgraph LEM["Lembretes"]
+            E["Cadastrar lembrete"]
+            F["Consultar lembretes"]
+            G["Excluir lembrete"]
+        end
+
+        subgraph CONT["Contatos"]
+            H["Cadastrar contato"]
+            I["Consultar contatos"]
+            J["Excluir contato"]
+            K["Iniciar ligação"]
+        end
     end
 
     U --> A
-    U --> L
+    U --> B
     U --> C
+    U --> D
     U --> E
+    U --> F
+    U --> G
+    U --> H
+    U --> I
+    U --> J
+    U --> K
 ```

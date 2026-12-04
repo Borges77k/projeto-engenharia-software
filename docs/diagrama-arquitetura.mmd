@@ -1,3 +1,4 @@
+
 flowchart TD
     U["Pessoa usuária (60+)"]
     B["Navegador"]
@@ -9,13 +10,15 @@ flowchart TD
         CSS["CSS: aparência e acessibilidade"]
     end
 
-    LS[("localStorage do navegador")]
+    subgraph SB["Supabase"]
+        AUTH["Supabase Auth"]
+        DB[("Banco de dados PostgreSQL")]
+    end
 
     U --> B
     B --> R
     R --> C
     C --> S
     R --> CSS
-    S <--> LS
-
-    LS --- D["Compromissos, lembretes e contatos"]
+    S <--> AUTH
+    S <--> DB

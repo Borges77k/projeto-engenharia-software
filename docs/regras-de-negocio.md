@@ -12,8 +12,8 @@ As regras garantem que os cadastros e as operações sejam realizados de maneira
 | Código | Regra |
 |---|---|
 | RN01 | O sistema deve permitir que o usuário utilize as funcionalidades de compromissos, lembretes e contatos. |
-| RN02 | Os dados cadastrados devem ser armazenados no localStorage do navegador. |
-| RN03 | Os registros devem permanecer disponíveis após a navegação entre as telas, enquanto os dados locais não forem apagados. |
+| RN02 | Os dados cadastrados devem ser armazenados no banco de dados Supabase. |
+| RN03 | Os registros devem permanecer disponíveis após sair e entrar novamente na plataforma, conforme o armazenamento no Supabase. |
 | RN04 | A exclusão de um registro deve remover somente o item selecionado. |
 
 ## 3. Regras de Compromissos
