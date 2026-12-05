@@ -1,4 +1,5 @@
 
+
 import { createContext, useContext, useEffect, useState } from 'react'
 import { supabase } from './supabase'
 
@@ -28,18 +29,21 @@ export function AuthProvider({ children }) {
 
       if (url.searchParams.get('confirmacao') === '1') {
         ignorarEvento = true
-
         await supabase.auth.signOut()
 
-        window.history.replaceState(
-          {},
-          document.title,
-          url.pathname
-        )
+        window.history.replaceState({}, document.title, url.pathname)
 
         setUsuario(null)
         setCarregando(false)
         ignorarEvento = false
+        return
+      }
+
+      if (url.searchParams.get('redefinir') === '1') {
+        const { data } = await supabase.auth.getSession()
+
+        setUsuario(data.session?.user ?? null)
+        setCarregando(false)
         return
       }
 

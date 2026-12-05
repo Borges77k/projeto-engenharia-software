@@ -3,36 +3,70 @@ import { useState, useEffect } from 'react'
 import { supabase } from './supabase'
 
 export default function Auth() {
-  const [modo, setModo] = useState('login')
+  const parametros = new URLSearchParams(window.location.search)
+const hash = new URLSearchParams(window.location.hash.substring(1))
+
+const [modo, setModo] = useState(
+  parametros.get('redefinir') === '1' || hash.get('type') === 'recovery'
+    ? 'redefinir'
+    : 'login'
+)
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [confirmarSenha, setConfirmarSenha] = useState('')
   const [loading, setLoading] = useState(false)
+
   useEffect(() => {
-  async function verificarSessao() {
-    const { data } = await supabase.auth.getSession()
+    async function verificarSessao() {
+      const { data } = await supabase.auth.getSession()
 
-    if (data.session) {
-      window.location.href = '/'
+      if (data.session && modo !== 'redefinir') {
+        window.location.href = '/'
+      }
     }
-  }
 
-  verificarSessao()
-}, [])
+    verificarSessao()
+  }, [modo])
 
   async function handleSubmit(e) {
     e.preventDefault()
-
-    if (modo === 'cadastro' && senha !== confirmarSenha) {
-      alert('As senhas não coincidem!')
-      return
-    }
-
     setLoading(true)
 
     try {
-      if (modo === 'cadastro') {
+      if (modo === 'recuperar') {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/?redefinir=1`
+        })
+
+        if (error) throw error
+
+        alert('Enviamos um link para seu e-mail. Verifique sua caixa de entrada e o spam.')
+        setModo('login')
+        setSenha('')
+      } else if (modo === 'redefinir') {
+        if (senha !== confirmarSenha) {
+          throw new Error('As senhas não coincidem!')
+        }
+
+        const { error } = await supabase.auth.updateUser({
+          password: senha
+        })
+
+        if (error) throw error
+
+        await supabase.auth.signOut()
+
+        alert('Senha alterada com sucesso! Entre com sua nova senha.')
+        window.history.replaceState({}, document.title, '/')
+        setModo('login')
+        setSenha('')
+        setConfirmarSenha('')
+      } else if (modo === 'cadastro') {
+        if (senha !== confirmarSenha) {
+          throw new Error('As senhas não coincidem!')
+        }
+
         const { error } = await supabase.auth.signUp({
           email,
           password: senha,
@@ -48,9 +82,9 @@ export default function Auth() {
 
         alert('Cadastro realizado! Verifique seu e-mail para confirmar a conta.')
         setModo('login')
-setNome('')
-setSenha('')
-setConfirmarSenha('')
+        setNome('')
+        setSenha('')
+        setConfirmarSenha('')
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -73,11 +107,15 @@ setConfirmarSenha('')
     <div className="auth-wrapper">
       <h1>Conecta60+</h1>
 
-      {modo === 'login' ? (
-        <h2>Entrar na sua conta</h2>
-      ) : (
-        <h2>Criar sua conta</h2>
-      )}
+      <h2>
+        {modo === 'cadastro'
+          ? 'Criar sua conta'
+          : modo === 'recuperar'
+          ? 'Recuperar senha'
+          : modo === 'redefinir'
+          ? 'Criar nova senha'
+          : 'Entrar na sua conta'}
+      </h2>
 
       <form onSubmit={handleSubmit}>
         {modo === 'cadastro' && (
@@ -90,41 +128,61 @@ setConfirmarSenha('')
           />
         )}
 
-        <input
-          type="email"
-          placeholder="E-mail"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
+        {modo !== 'redefinir' && (
+          <input
+            type="email"
+            placeholder="E-mail"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        )}
 
-        <input
-          type="password"
-          placeholder="Senha"
-          value={senha}
-          onChange={(e) => setSenha(e.target.value)}
-          required
-          minLength={6}
-        />
+        {modo !== 'recuperar' && (
+          <input
+            type="password"
+            placeholder={modo === 'redefinir' ? 'Nova senha' : 'Senha'}
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+            required
+            minLength={6}
+          />
+        )}
 
-        {modo === 'cadastro' && (
+        {(modo === 'cadastro' || modo === 'redefinir') && (
           <input
             type="password"
             placeholder="Confirmar senha"
             value={confirmarSenha}
             onChange={(e) => setConfirmarSenha(e.target.value)}
             required
+            minLength={6}
           />
         )}
 
         <button type="submit" disabled={loading}>
           {loading
             ? 'Aguarde...'
-            : modo === 'login'
-            ? 'Entrar'
-            : 'Criar conta'}
+            : modo === 'cadastro'
+            ? 'Criar conta'
+            : modo === 'recuperar'
+            ? 'Enviar link de recuperação'
+            : modo === 'redefinir'
+            ? 'Salvar nova senha'
+            : 'Entrar'}
         </button>
       </form>
+
+      {modo === 'login' && (
+        <p>
+          <button
+            type="button"
+            onClick={() => setModo('recuperar')}
+          >
+            Esqueci minha senha
+          </button>
+        </p>
+      )}
 
       <p>
         {modo === 'login'
@@ -135,16 +193,17 @@ setConfirmarSenha('')
       <button
         type="button"
         onClick={() => {
-          setModo(modo === 'login' ? 'cadastro' : 'login')
+          setModo('login')
           setNome('')
           setEmail('')
           setSenha('')
           setConfirmarSenha('')
+          if (new URLSearchParams(window.location.search).has('redefinir')) {
+            window.history.replaceState({}, document.title, '/')
+          }
         }}
       >
-        {modo === 'login'
-          ? 'Criar conta'
-          : 'Voltar para login'}
+        {modo === 'login' ? 'Criar conta' : 'Voltar para login'}
       </button>
     </div>
   )
