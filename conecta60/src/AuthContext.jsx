@@ -1,5 +1,3 @@
-
-
 import { createContext, useContext, useEffect, useState } from 'react'
 import { supabase } from './supabase'
 
@@ -8,18 +6,23 @@ const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null)
   const [carregando, setCarregando] = useState(true)
+  const [recuperandoSenha, setRecuperandoSenha] = useState(false)
 
   async function sair() {
     await supabase.auth.signOut()
   }
 
   useEffect(() => {
-    let ignorarEvento = false
-
     const { data: listener } = supabase.auth.onAuthStateChange(
-      (_evento, session) => {
-        if (!ignorarEvento) {
-          setUsuario(session?.user ?? null)
+      (evento, session) => {
+        setUsuario(session?.user ?? null)
+
+        if (evento === 'PASSWORD_RECOVERY') {
+          setRecuperandoSenha(true)
+        }
+
+        if (evento === 'SIGNED_OUT') {
+          setRecuperandoSenha(false)
         }
       }
     )
@@ -28,21 +31,9 @@ export function AuthProvider({ children }) {
       const url = new URL(window.location.href)
 
       if (url.searchParams.get('confirmacao') === '1') {
-        ignorarEvento = true
         await supabase.auth.signOut()
-
         window.history.replaceState({}, document.title, url.pathname)
-
         setUsuario(null)
-        setCarregando(false)
-        ignorarEvento = false
-        return
-      }
-
-      if (url.searchParams.get('redefinir') === '1') {
-        const { data } = await supabase.auth.getSession()
-
-        setUsuario(data.session?.user ?? null)
         setCarregando(false)
         return
       }
@@ -59,7 +50,9 @@ export function AuthProvider({ children }) {
   }, [])
 
   return (
-    <AuthContext.Provider value={{ usuario, carregando, sair }}>
+    <AuthContext.Provider
+      value={{ usuario, carregando, recuperandoSenha, sair }}
+    >
       {children}
     </AuthContext.Provider>
   )

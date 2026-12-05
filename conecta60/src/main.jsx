@@ -20,7 +20,7 @@ if ('serviceWorker' in navigator) {
 }
 
 function ControleAcesso() {
-  const { usuario, carregando } = useAuth()
+  const { usuario, carregando, recuperandoSenha } = useAuth()
 
  const parametros = new URLSearchParams(window.location.search)
 const hash = new URLSearchParams(window.location.hash.substring(1))
@@ -28,10 +28,9 @@ const hash = new URLSearchParams(window.location.hash.substring(1))
 const redefinindoSenha =
   parametros.get('redefinir') === '1' ||
   hash.get('type') === 'recovery'
-  if (carregando) {
-    return <p>Carregando...</p>
-  }
-
+  if (recuperandoSenha) {
+  return <Auth />
+}
   if (redefinindoSenha) {
     return <Auth />
   }

@@ -1,16 +1,21 @@
 
 import { useState, useEffect } from 'react'
 import { supabase } from './supabase'
+import { useAuth } from './AuthContext'
 
 export default function Auth() {
-  const parametros = new URLSearchParams(window.location.search)
-const hash = new URLSearchParams(window.location.hash.substring(1))
+  const { recuperandoSenha } = useAuth()
 
-const [modo, setModo] = useState(
-  parametros.get('redefinir') === '1' || hash.get('type') === 'recovery'
-    ? 'redefinir'
-    : 'login'
-)
+  const parametros = new URLSearchParams(window.location.search)
+  const hash = new URLSearchParams(window.location.hash.substring(1))
+
+  const [modo, setModo] = useState(
+    parametros.get('redefinir') === '1' ||
+    hash.get('type') === 'recovery'
+      ? 'redefinir'
+      : 'login'
+  )
+
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
@@ -18,16 +23,14 @@ const [modo, setModo] = useState(
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    async function verificarSessao() {
-      const { data } = await supabase.auth.getSession()
+    const linkRecuperacao =
+      new URLSearchParams(window.location.search).get('redefinir') === '1' ||
+      new URLSearchParams(window.location.hash.substring(1)).get('type') === 'recovery'
 
-      if (data.session && modo !== 'redefinir') {
-        window.location.href = '/'
-      }
+    if (linkRecuperacao || recuperandoSenha) {
+      setModo('redefinir')
     }
-
-    verificarSessao()
-  }, [modo])
+  }, [recuperandoSenha])
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -42,9 +45,12 @@ const [modo, setModo] = useState(
         if (error) throw error
 
         alert('Enviamos um link para seu e-mail. Verifique sua caixa de entrada e o spam.')
+
         setModo('login')
         setSenha('')
-      } else if (modo === 'redefinir') {
+      }
+
+      else if (modo === 'redefinir') {
         if (senha !== confirmarSenha) {
           throw new Error('As senhas não coincidem!')
         }
@@ -58,11 +64,16 @@ const [modo, setModo] = useState(
         await supabase.auth.signOut()
 
         alert('Senha alterada com sucesso! Entre com sua nova senha.')
+
         window.history.replaceState({}, document.title, '/')
+
         setModo('login')
+        setEmail('')
         setSenha('')
         setConfirmarSenha('')
-      } else if (modo === 'cadastro') {
+      }
+
+      else if (modo === 'cadastro') {
         if (senha !== confirmarSenha) {
           throw new Error('As senhas não coincidem!')
         }
@@ -81,11 +92,15 @@ const [modo, setModo] = useState(
         if (error) throw error
 
         alert('Cadastro realizado! Verifique seu e-mail para confirmar a conta.')
+
         setModo('login')
         setNome('')
+        setEmail('')
         setSenha('')
         setConfirmarSenha('')
-      } else {
+      }
+
+      else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
           password: senha
@@ -96,6 +111,7 @@ const [modo, setModo] = useState(
         alert('Login realizado com sucesso!')
         window.location.href = '/'
       }
+
     } catch (error) {
       alert(error.message)
     } finally {
@@ -198,9 +214,8 @@ const [modo, setModo] = useState(
           setEmail('')
           setSenha('')
           setConfirmarSenha('')
-          if (new URLSearchParams(window.location.search).has('redefinir')) {
-            window.history.replaceState({}, document.title, '/')
-          }
+
+          window.history.replaceState({}, document.title, '/')
         }}
       >
         {modo === 'login' ? 'Criar conta' : 'Voltar para login'}
