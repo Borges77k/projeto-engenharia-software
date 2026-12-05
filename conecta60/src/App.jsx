@@ -48,10 +48,42 @@ function enviarMensagem(e) {
 
   if (!mensagemUsuario.trim()) return
 
-  const pergunta = mensagemUsuario.toLowerCase()
-  let resposta = ''
+  const pergunta = mensagemUsuario
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
 
-  if (pergunta.includes('agenda') || pergunta.includes('compromisso')) {
+  let resposta = ''
+  let linkLocalizacao = ''
+
+  const buscaDireta = mensagemUsuario.match(
+  /(?:onde fica|onde e|como chegar(?: ao| a| no| na| em)?|localizacao de|endereco de)\s+(.+?)(?=[?.!,]|$)/i
+)
+
+const localDoCompromisso = mensagemUsuario.match(
+ /\b(?:no|na|em)\s+(.+?)(?=\s+(?:consegue|pode|me dizer|me informar|onde fica)\b|[,.?!]|$)/i
+)
+  let local = ''
+
+if (pergunta.includes('compromisso') && localDoCompromisso) {
+  local = localDoCompromisso[1].trim()
+} else if (buscaDireta) {
+  local = buscaDireta[1].trim()
+}
+  if (!local && pergunta.includes('compromisso')) {
+    local = localDoCompromisso?.[1] || ''
+  }
+
+  local = local.replace(/^(o|a|os|as)\s+/i, '').trim()
+
+  const querLocalizacao =
+    /onde fica|onde e|como chegar|localizacao|endereco|mapa/.test(pergunta) ||
+    (pergunta.includes('compromisso') && local !== '')
+
+  if (querLocalizacao && local) {
+    resposta = `Claro! 😊 Encontrei uma busca para ${local}. Toque no link abaixo para ver a localização no Google Maps.`
+    linkLocalizacao = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(local)}`
+  } else if (pergunta.includes('agenda') || pergunta.includes('compromisso')) {
     resposta = 'Para organizar seus compromissos, acesse Minha agenda. Lá você pode cadastrar, visualizar e excluir seus compromissos. 😊'
   } else if (pergunta.includes('lembrete')) {
     resposta = 'Para criar um lembrete, acesse a opção Lembretes na tela inicial. Você poderá informar o nome, a data e o horário. 🔔'
@@ -61,7 +93,7 @@ function enviarMensagem(e) {
     resposta = 'Claro! Posso explicar como usar a agenda, os lembretes e os contatos. Sobre qual deles você gostaria de saber? 💚'
   } else if (
     pergunta.includes('oi') ||
-    pergunta.includes('olá') ||
+    pergunta.includes('ola') ||
     pergunta.includes('bom dia')
   ) {
     resposta = 'Olá! 😊 Que bom ter você aqui. Como posso ajudar hoje?'
@@ -72,7 +104,7 @@ function enviarMensagem(e) {
   setMensagensAssistente((mensagens) => [
     ...mensagens,
     { tipo: 'usuario', texto: mensagemUsuario },
-    { tipo: 'assistente', texto: resposta }
+    { tipo: 'assistente', texto: resposta, link: linkLocalizacao }
   ])
 
   setMensagemUsuario('')
@@ -815,7 +847,20 @@ async function excluirLembrete(id) {
               : 'mensagem-assistente'
           }
         >
-          {mensagem.texto}
+        <>
+  {mensagem.texto}
+
+  {mensagem.link && (
+    <a
+      href={mensagem.link}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="link-localizacao"
+    >
+      📍 Abrir localização no Google Maps
+    </a>
+  )}
+</>
         </div>
       ))}
     </div>
