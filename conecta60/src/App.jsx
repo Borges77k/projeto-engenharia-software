@@ -82,7 +82,7 @@ if (pergunta.includes('compromisso') && localDoCompromisso) {
 
   if (querLocalizacao && local) {
     resposta = `Claro! 😊 Encontrei uma busca para ${local}. Toque no link abaixo para ver a localização no Google Maps.`
-    linkLocalizacao = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(local)}`
+    linkLocalizacao = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(local)}`
   } else if (pergunta.includes('agenda') || pergunta.includes('compromisso')) {
     resposta = 'Para organizar seus compromissos, acesse Minha agenda. Lá você pode cadastrar, visualizar e excluir seus compromissos. 😊'
   } else if (pergunta.includes('lembrete')) {
