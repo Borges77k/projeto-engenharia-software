@@ -13,7 +13,36 @@ export function AuthProvider({ children }) {
   }
 
   useEffect(() => {
+    let ignorarEvento = false
+
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_evento, session) => {
+        if (!ignorarEvento) {
+          setUsuario(session?.user ?? null)
+        }
+      }
+    )
+
     async function verificarUsuario() {
+      const url = new URL(window.location.href)
+
+      if (url.searchParams.get('confirmacao') === '1') {
+        ignorarEvento = true
+
+        await supabase.auth.signOut()
+
+        window.history.replaceState(
+          {},
+          document.title,
+          url.pathname
+        )
+
+        setUsuario(null)
+        setCarregando(false)
+        ignorarEvento = false
+        return
+      }
+
       const { data } = await supabase.auth.getSession()
 
       setUsuario(data.session?.user ?? null)
@@ -21,12 +50,6 @@ export function AuthProvider({ children }) {
     }
 
     verificarUsuario()
-
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      (_evento, session) => {
-        setUsuario(session?.user ?? null)
-      }
-    )
 
     return () => listener.subscription.unsubscribe()
   }, [])

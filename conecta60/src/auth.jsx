@@ -37,6 +37,7 @@ export default function Auth() {
           email,
           password: senha,
           options: {
+            emailRedirectTo: `${window.location.origin}/?confirmacao=1`,
             data: {
               nome_completo: nome
             }
@@ -46,6 +47,10 @@ export default function Auth() {
         if (error) throw error
 
         alert('Cadastro realizado! Verifique seu e-mail para confirmar a conta.')
+        setModo('login')
+setNome('')
+setSenha('')
+setConfirmarSenha('')
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
