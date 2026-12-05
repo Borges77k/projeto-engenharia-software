@@ -140,8 +140,13 @@ const [telefoneContato, setTelefoneContato] = useState('')
 
   // Salva os compromissos automaticamente
  // Carrega os compromissos do Supabase ao entrar
+
 useEffect(() => {
-  async function buscarCompromissos() {
+  if (!usuario?.id) return
+
+  let ativo = true
+
+  async function verificarCompromissos() {
     const { data, error } = await supabase
       .from('compromissos')
       .select('*')
@@ -152,45 +157,54 @@ useEffect(() => {
       return
     }
 
+    if (!ativo) return
+
     setCompromissos(data || [])
+
+    const hoje = new Date()
+    hoje.setHours(0, 0, 0, 0)
+
+    const amanha = new Date(hoje)
+    amanha.setDate(hoje.getDate() + 1)
+
     data?.forEach((compromisso) => {
       const dataCompromisso = new Date(
         compromisso.data + 'T00:00:00'
       )
 
-      const hoje = new Date()
-      hoje.setHours(0, 0, 0, 0)
-
-      const amanha = new Date(hoje)
-      amanha.setDate(hoje.getDate() + 1)
-
       if (dataCompromisso.getTime() === amanha.getTime()) {
-  const idNotificacao = `${compromisso.id}-${compromisso.data}`
+        const idNotificacao = `${compromisso.id}-${compromisso.data}`
 
-  if (
-    !notificacoesEnviadas.current.includes(idNotificacao) &&
-    'Notification' in window &&
-    Notification.permission === 'granted'
-  ) {
-    new Notification('Compromisso amanhã! 📅', {
-      body: `${compromisso.nome} às ${compromisso.horario}`,
+        if (
+          !notificacoesEnviadas.current.includes(idNotificacao) &&
+          'Notification' in window &&
+          Notification.permission === 'granted'
+        ) {
+          new Notification('Compromisso amanhã! 📅', {
+            body: `${compromisso.nome} às ${compromisso.horario}`,
+          })
+
+          notificacoesEnviadas.current.push(idNotificacao)
+
+          localStorage.setItem(
+            'notificacoesEnviadas',
+            JSON.stringify(notificacoesEnviadas.current)
+          )
+        }
+      }
     })
-
-    notificacoesEnviadas.current.push(idNotificacao)
-
-    localStorage.setItem(
-      'notificacoesEnviadas',
-      JSON.stringify(notificacoesEnviadas.current)
-    )
-  }
-}
-    })
   }
 
-  if (usuario?.id) {
-    buscarCompromissos()
+  verificarCompromissos()
+
+  const intervalo = setInterval(verificarCompromissos, 60000)
+
+  return () => {
+    ativo = false
+    clearInterval(intervalo)
   }
 }, [usuario?.id])
+
   useEffect(() => {
     localStorage.setItem(
       'compromissos',
