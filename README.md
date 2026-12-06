@@ -9,6 +9,11 @@ O Conecta60+ é uma plataforma web desenvolvida com o objetivo de facilitar o ac
 
 A proposta é oferecer uma interface simples, intuitiva e acessível, permitindo que os usuários organizem atividades do cotidiano e mantenham informações importantes em um só lugar.
 
+## Acesso ao sistema
+
+Acesse a versão publicada do Conecta60+:
+
+[ Acessar o Conecta60+](https://projeto-engenharia-software-one.vercel.app/)
 ## Objetivo
 
 Desenvolver uma aplicação que contribua para a inclusão digital da população idosa, oferecendo ferramentas que facilitem a organização pessoal e o acesso a informações importantes.
