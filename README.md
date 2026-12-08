@@ -13,7 +13,7 @@ A proposta é oferecer uma interface simples, intuitiva e acessível, permitindo
 
 Acesse a versão publicada do Conecta60+:
 
-[ Acessar o Conecta60+](https://projeto-engenharia-software-one.vercel.app/)
+[ Acessar o Conecta60+]https://projeto-engenharia-software-one.vercel.app/
 ## Objetivo
 
 Desenvolver uma aplicação que contribua para a inclusão digital da população idosa, oferecendo ferramentas que facilitem a organização pessoal e o acesso a informações importantes.
