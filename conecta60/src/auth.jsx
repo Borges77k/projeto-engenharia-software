@@ -91,7 +91,7 @@ export default function Auth() {
 
         if (error) throw error
 
-      alert('Cadastro realizado com sucesso! Enviamos um link de confirmação para seu e-mail. Abra sua caixa de entrada ou spam e confirme sua conta antes de fazer login.')
+        alert('Cadastro realizado com sucesso! Enviamos um link de confirmação para seu e-mail. Verifique sua caixa de entrada e o spam antes de fazer login.')
 
         setModo('login')
         setNome('')
@@ -200,13 +200,28 @@ export default function Auth() {
         </p>
       )}
 
-      <p>
-        {modo === 'login'
-          ? 'Ainda não possui uma conta?'
-          : 'Já possui uma conta?'}
-      </p>
+      {modo === 'login' ? (
+        <p>
+          Ainda não possui uma conta?{' '}
+          <button
+            type="button"
+            onClick={() => setModo('cadastro')}
+          >
+            Criar conta
+          </button>
+        </p>
+      ) : (
+        <p>
+          Já possui uma conta?{' '}
+          <button
+            type="button"
+            onClick={() => setModo('login')}
+          >
+            Fazer login
+          </button>
+        </p>
+      )}
 
-      
     </div>
   )
 }
