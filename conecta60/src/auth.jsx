@@ -91,7 +91,7 @@ export default function Auth() {
 
         if (error) throw error
 
-        alert('Cadastro realizado! Verifique seu e-mail para confirmar a conta.')
+      alert('Cadastro realizado com sucesso! Enviamos um link de confirmação para seu e-mail. Abra sua caixa de entrada ou spam e confirme sua conta antes de fazer login.')
 
         setModo('login')
         setNome('')
@@ -206,20 +206,7 @@ export default function Auth() {
           : 'Já possui uma conta?'}
       </p>
 
-      <button
-        type="button"
-        onClick={() => {
-          setModo('login')
-          setNome('')
-          setEmail('')
-          setSenha('')
-          setConfirmarSenha('')
-
-          window.history.replaceState({}, document.title, '/')
-        }}
-      >
-        {modo === 'login' ? 'Criar conta' : 'Voltar para login'}
-      </button>
+      
     </div>
   )
 }

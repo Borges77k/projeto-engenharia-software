@@ -43,6 +43,7 @@ const [mensagensAssistente, setMensagensAssistente] = useState([
     texto: 'Olá! 😊 Sou a Assistente Conecta60+. Posso ajudar você a usar sua agenda, seus lembretes e seus contatos.'
   }
 ])
+
 function enviarMensagem(e) {
   e.preventDefault()
 
@@ -52,36 +53,30 @@ function enviarMensagem(e) {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    .trim()
 
   let resposta = ''
   let linkLocalizacao = ''
 
-  const buscaDireta = mensagemUsuario.match(
-  /(?:onde fica|onde e|como chegar(?: ao| a| no| na| em)?|localizacao de|endereco de)\s+(.+?)(?=[?.!,]|$)/i
-)
-
-const localDoCompromisso = mensagemUsuario.match(
- /\b(?:no|na|em)\s+(.+?)(?=\s+(?:consegue|pode|me dizer|me informar|onde fica)\b|[,.?!]|$)/i
-)
+  // Identifica perguntas sobre localização e rotas
+  const querLocalizacao =
+  /\b(onde fica|onde e|como chegar|como chego|como faco para chegar|me leve|me mostra o mapa|mostrar o mapa|localizacao|endereco|mapa|rota|direcoes)\b/.test(pergunta)
+  // Identifica o nome do lugar informado
   let local = ''
 
-if (pergunta.includes('compromisso') && localDoCompromisso) {
-  local = localDoCompromisso[1].trim()
-} else if (buscaDireta) {
-  local = buscaDireta[1].trim()
-}
-  if (!local && pergunta.includes('compromisso')) {
-    local = localDoCompromisso?.[1] || ''
+  if (querLocalizacao) {
+    const termosParaRemover =
+      /\b(onde fica|onde e|como chegar(?: ao| a| no| na| em)?|como faco para chegar(?: ao| a| no| na| em)?|me leve(?: ate| ao| a| no| na)?|me mostra(?: o mapa)?(?: de| do| da)?|mostrar o mapa(?: de| do| da)?|localizacao(?: de| do| da)?|endereco(?: de| do| da)?|mapa(?: de| do| da)?|rota(?: para| ate| ao| a)?|direcoes(?: para| ate)?|por favor)\b/gi
+
+    local = mensagemUsuario
+      .replace(termosParaRemover, '')
+      .replace(/[?.!,]/g, '')
+      .trim()
+      .replace(/^(o|a|os|as)\s+/i, '')
   }
 
-  local = local.replace(/^(o|a|os|as)\s+/i, '').trim()
-
-  const querLocalizacao =
-    /onde fica|onde e|como chegar|localizacao|endereco|mapa/.test(pergunta) ||
-    (pergunta.includes('compromisso') && local !== '')
-
   if (querLocalizacao && local) {
-    resposta = `Claro! 😊 Encontrei uma busca para ${local}. Toque no link abaixo para ver a localização no Google Maps.`
+    resposta = `Claro! 😊 Vou ajudar você a encontrar ${local}. Toque no link abaixo para abrir a rota no Google Maps.`
     linkLocalizacao = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(local)}`
   } else if (pergunta.includes('agenda') || pergunta.includes('compromisso')) {
     resposta = 'Para organizar seus compromissos, acesse Minha agenda. Lá você pode cadastrar, visualizar e excluir seus compromissos. 😊'
@@ -98,7 +93,7 @@ if (pergunta.includes('compromisso') && localDoCompromisso) {
   ) {
     resposta = 'Olá! 😊 Que bom ter você aqui. Como posso ajudar hoje?'
   } else {
-    resposta = 'Ainda não sei responder a essa pergunta. Posso ajudar com a agenda, os lembretes e os contatos. Tente perguntar sobre uma dessas opções. 💚'
+    resposta = 'Ainda não sei responder a essa pergunta. Posso ajudar com a agenda, os lembretes, os contatos e a localização de lugares pelo Google Maps. 💚'
   }
 
   setMensagensAssistente((mensagens) => [
@@ -109,6 +104,7 @@ if (pergunta.includes('compromisso') && localDoCompromisso) {
 
   setMensagemUsuario('')
 }
+
   // Campos dos lembretes
 const [lembretes, setLembretes] = useState(() => {
   const dadosSalvos = localStorage.getItem('lembretes')
